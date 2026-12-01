@@ -20,7 +20,7 @@
       const pic = t.img || `img/tools/${t.id}.jpg`;
       return `<li><button class="tool-pic" type="button" data-zoom="${esc(pic)}" data-cap="${esc(t.name)}" aria-label="Xem ảnh ${esc(t.name)}"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('is-empty');this.remove()"></button><span class="rows__name">${esc(t.name)}</span>
         <p>${esc(t.spec)}. <span class="stock stock--${st.cls}">${st.text}</span></p>
-        <span class="rows__value"><span data-assumed>${vnd(t.price)}</span>
+        <span class="rows__value"><span data-assumed>${t.unit === "turn" ? `${vnd(S.perTurn(t.price))}<small class="per"> / lượt</small>` : `${vnd(t.price)}<small class="per"> / ngày</small>`}</span>
         <button class="add ${c ? "is-added" : ""}" type="button" data-add-tool="${t.id}" ${t.available <= 0 ? "disabled" : ""} aria-label="Thêm ${esc(t.name)} vào đơn">${c ? `Đã thêm ${c.qty}` : "Thêm"}</button></span></li>`;
     };
     const html = groups.map((g, i) => `<div class="tool-group span-${span}" data-rv="rise" style="--rv-d:${i * 0.12}s"><h3>${esc(g.c)}</h3><ul class="rows">${g.items.map(row).join("")}</ul></div>`).join("");
@@ -48,10 +48,10 @@
       const img = (c.img || "img/combo-tronbo.jpg").replace(/combo-(tronbo|vekt|banve|chup)\.svg$/, "combo-$1.jpg");
       return `<article class="combo-card span-4" data-rv="${i % 2 ? "blur" : "zoom"}" style="--rv-d:${(i % 3) * 0.1}s">
         <div class="combo-card__pic"><img src="${esc(img)}" alt="${esc(c.name)}, tranh màu nước" loading="lazy"></div>
-        <div class="combo-card__head"><h3>${esc(c.name)}</h3><span class="combo-card__price" data-assumed>${vnd(c.price)}<small> / 3 ngày</small></span></div>
-        <p>${esc(c.desc)} Gồm ${esc(parts)}.</p>
+        <div class="combo-card__head"><h3>${esc(c.name)}</h3><span class="combo-card__price" data-assumed>${vnd(c.price)}<small> / ngày</small></span></div>
+        <p>${esc(c.desc)} Gồm ${esc(parts)}. Thuê ${S.SITE.turnDays} ngày: <b>${vnd(S.perTurn(c.price))}</b>, rẻ hơn thuê lẻ ${vnd((retail - c.price) * S.SITE.turnDays)}.</p>
         <div class="combo-card__foot">
-          <span class="stock stock--${av > 0 ? (av <= 2 ? "low" : "ok") : "out"}">${av > 0 ? `Còn ghép được ${av} combo` : "Tạm hết"}${retail > c.price ? `<span class="save">rẻ hơn ${vnd(retail - c.price)}</span>` : ""}</span>
+          <span class="stock stock--${av > 0 ? (av <= 2 ? "low" : "ok") : "out"}">${av > 0 ? `Còn ghép được ${av} combo` : "Tạm hết"}${retail > c.price ? `<span class="save">rẻ hơn ${vnd((retail - c.price) * S.SITE.turnDays)}</span>` : ""}</span>
           <button class="add ${inC ? "is-added" : ""}" type="button" data-add-combo="${c.id}" ${av <= 0 ? "disabled" : ""}>${inC ? `Đã thêm ${inC.qty}` : "Thêm combo"}</button>
         </div></article>`;
     }).join("");
@@ -64,14 +64,14 @@
     const buy = S.comboBuy(c);
     if (!$("#cmpPrice")) return;
     $("#cmpPrice").textContent = vnd(c.price);
-    if (buy && $("#cmpPct")) $("#cmpPct").textContent = Math.round((1 - c.price / buy) * 100) + "%";
+    if (buy && $("#cmpPct")) $("#cmpPct").textContent = Math.round((1 - c.price * S.SITE.turnDays / buy) * 100) + "%";
   }
 
   /* ---------- đơn thuê ---------- */
   const turns = () => +$("#f-turns").value || 1;
   function calc() {
     const tn = turns(), place = S.PLACES[$("#f-place").selectedIndex - 1];
-    const rent = CART.reduce((a, l) => a + (S.line(l)?.price || 0) * l.qty * tn, 0);
+    const rent = Math.round(CART.reduce((a, l) => a + (S.line(l)?.price || 0) * l.qty * tn * S.SITE.turnDays, 0));
     const dep = CART.reduce((a, l) => a + (S.line(l)?.deposit || 0) * l.qty, 0);
     const ship = place && place.ship && CART.length ? S.SITE.shipFee : 0;
     const from = $("#f-from").value, to = from ? S.addDays(tn * S.SITE.turnDays, from) : "";
@@ -81,8 +81,8 @@
     const c = calc();
     $("#orderLines").innerHTML = CART.length ? CART.map((l, i) => {
       const f = S.line(l); if (!f) return "";
-      return `<li><span>${esc(f.name)}</span><span>${vnd(f.price * l.qty * c.tn)}</span>
-        <small>${vnd(f.price)} × ${l.qty} × ${c.tn} lượt</small>
+      return `<li><span>${esc(f.name)}</span><span>${vnd(f.price * l.qty * c.tn * S.SITE.turnDays)}</span>
+        <small>${f.unit === "turn" ? `${vnd(S.perTurn(f.price))} / lượt` : `${vnd(f.price)} / ngày`} × ${l.qty} × ${f.unit === "turn" ? c.tn : c.tn * S.SITE.turnDays} ${f.unit === "turn" ? "lượt" : "ngày"}</small>
         <span class="qty"><button type="button" data-q="${i}" data-d="-1" aria-label="Bớt một ${esc(f.name)}">−</button><button type="button" data-q="${i}" data-d="1" aria-label="Thêm một ${esc(f.name)}">+</button></span></li>`;
     }).join("") : `<li><span>Đơn chưa có món nào. Chọn ở <a class="link" href="#kho">kho dụng cụ</a> hoặc <a class="link" href="#combo">combo</a>.</span></li>`;
     $("#orderSum").innerHTML = `

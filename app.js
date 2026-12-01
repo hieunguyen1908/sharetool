@@ -35,39 +35,40 @@
   };
   const img = (key, w) => PHOTOS[key] ? `https://images.unsplash.com/${PHOTOS[key].id}?auto=format&fit=crop&w=${w || 1600}&q=78` : "";
 
-  const KEY = "sharetool_v4";
+  const KEY = "sharetool_v6";
   /* ngày theo giờ máy người dùng (không dùng giờ UTC, để 6 giờ sáng ở Việt Nam vẫn là đúng ngày) */
   const addDays = (n, from) => {
     const d = from ? new Date(from + "T12:00:00") : new Date(); d.setDate(d.getDate() + n);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
   function seed() {
-    // 14 món lẻ (giá cho 1 lượt 3 ngày, tối đa 10.000đ) và 6 combo (25.000đ đến 40.000đ)
-    const T = (id, name, cat, spec, price, deposit, buy, total, available, restock) => ({ id, name, cat, spec, price, deposit, buy, total, available, restock: restock || "", hidden: false, image: "" });
+    // 14 món lẻ và 6 combo. Giá lưu theo NGÀY (đ/ngày), một lượt thuê = 3 ngày. Giá thuê lẻ 10.000–20.000đ/ngày, bình quân kho 5 món chính ≈ 15.000đ/ngày (Excel tài chính, Bài tập 5). Giá mua và số lượng 5 món chính khớp Excel kho.
+    const TURN10 = 10000 / 3;
+    const T = (id, name, cat, spec, price, deposit, buy, total, available, restock) => ({ id, name, cat, spec, price, deposit, buy, total, available, restock: restock || "", hidden: false, image: "", unit: price === TURN10 ? "turn" : "day" });
     return {
       tools: [
-        T("dao-roc", "Dao rọc Olfa A-1", "Cắt và dán mô hình", "Lưỡi 9 mm, thay lưỡi mới mỗi lượt", 8000, 100000, 180000, 10, 6),
-        T("tam-lot", "Tấm lót cắt A3", "Cắt và dán mô hình", "Tự liền vết cắt, lưới đo 1 cm", 10000, 100000, 200000, 9, 5),
-        T("thuoc-thep", "Thước thép 60 cm", "Cắt và dán mô hình", "Tì dao khi cắt thẳng", 8000, 100000, 190300, 8, 4),
-        T("sung-keo", "Súng bắn keo 60W", "Cắt và dán mô hình", "Kèm 2 thỏi keo nến 11 mm", 10000, 150000, 242000, 8, 3),
-        T("nhip", "Nhíp và kẹp gắp", "Cắt và dán mô hình", "Gắp chi tiết nhỏ, giữ khi dán", 5000, 50000, 60000, 5, 5),
-        T("thuoc-t", "Thước T 60 cm", "Vẽ kỹ thuật và kiến trúc", "Kẻ đường song song trên bảng vẽ", 8000, 100000, 120000, 10, 7),
-        T("e-ke", "Ê-ke bộ 2 cây", "Vẽ kỹ thuật và kiến trúc", "Góc 45° và 60°", 5000, 50000, 70000, 5, 5),
-        T("compa", "Compa kỹ thuật", "Vẽ kỹ thuật và kiến trúc", "Có đầu nối bút kim", 6000, 50000, 90000, 5, 4),
-        T("thuoc-ty-le", "Thước tỷ lệ 3 cạnh", "Vẽ kỹ thuật và kiến trúc", "6 tỷ lệ từ 1:20 đến 1:500", 6000, 50000, 85000, 5, 5),
-        T("but-kim", "Bộ bút kim 0.1 đến 0.8", "Vẽ kỹ thuật và kiến trúc", "6 cây, đã thử mực", 10000, 100000, 250000, 5, 2),
-        T("thuoc-cong", "Bộ thước cong 3 cây", "Vẽ kỹ thuật và kiến trúc", "Vẽ đường cong mềm", 5000, 50000, 65000, 5, 5),
-        T("den-led", "Đèn LED kẹp bàn", "Chụp ảnh mô hình", "3 mức sáng, kẹp mép bàn", 10000, 100000, 220000, 5, 4),
-        T("tripod", "Tripod điện thoại", "Chụp ảnh mô hình", "Cao 25 đến 60 cm, kẹp điện thoại", 8000, 100000, 150000, 5, 5),
-        T("nen-chup", "Tấm nền chụp trắng", "Chụp ảnh mô hình", "Nền uốn cong A2, không đổ bóng góc", 7000, 50000, 80000, 5, 0, addDays(2))
+        T("dao-roc", "Dao rọc Olfa A-1", "Cắt và dán mô hình", "Lưỡi 9 mm, thay lưỡi mới mỗi lượt", 13000, 100000, 180000, 10, 6),
+        T("tam-lot", "Tấm lót cắt A3", "Cắt và dán mô hình", "Tự liền vết cắt, lưới đo 1 cm", 16000, 100000, 200000, 9, 5),
+        T("thuoc-thep", "Thước thép 60 cm", "Cắt và dán mô hình", "Tì dao khi cắt thẳng", 14000, 100000, 190300, 8, 4),
+        T("sung-keo", "Súng bắn keo 60W", "Cắt và dán mô hình", "Kèm 2 thỏi keo nến 11 mm", 20000, 150000, 242000, 8, 3),
+        T("nhip", "Nhíp và kẹp gắp", "Cắt và dán mô hình", "Gắp chi tiết nhỏ, giữ khi dán", TURN10, 50000, 60000, 5, 5),
+        T("thuoc-t", "Thước T 60 cm", "Vẽ kỹ thuật và kiến trúc", "Kẻ đường song song trên bảng vẽ", 12000, 100000, 120000, 10, 7),
+        T("e-ke", "Ê-ke bộ 2 cây", "Vẽ kỹ thuật và kiến trúc", "Góc 45° và 60°", TURN10, 50000, 70000, 5, 5),
+        T("compa", "Compa kỹ thuật", "Vẽ kỹ thuật và kiến trúc", "Có đầu nối bút kim", TURN10, 50000, 90000, 5, 4),
+        T("thuoc-ty-le", "Thước tỷ lệ 3 cạnh", "Vẽ kỹ thuật và kiến trúc", "6 tỷ lệ từ 1:20 đến 1:500", TURN10, 50000, 85000, 5, 5),
+        T("but-kim", "Bộ bút kim 0.1 đến 0.8", "Vẽ kỹ thuật và kiến trúc", "6 cây, đã thử mực", TURN10, 100000, 250000, 5, 2),
+        T("thuoc-cong", "Bộ thước cong 3 cây", "Vẽ kỹ thuật và kiến trúc", "Vẽ đường cong mềm", TURN10, 50000, 65000, 5, 5),
+        T("den-led", "Đèn LED kẹp bàn", "Chụp ảnh mô hình", "3 mức sáng, kẹp mép bàn", TURN10, 100000, 220000, 5, 4),
+        T("tripod", "Tripod điện thoại", "Chụp ảnh mô hình", "Cao 25 đến 60 cm, kẹp điện thoại", TURN10, 100000, 150000, 5, 5),
+        T("nen-chup", "Tấm nền chụp trắng", "Chụp ảnh mô hình", "Nền uốn cong A2, không đổ bóng góc", TURN10, 50000, 80000, 5, 0, addDays(2))
       ],
       combos: [
-        { id: "c-cat", name: "Combo cắt mô hình", img: "img/combo-cat.jpg", desc: "Cắt formex, bìa cứng cho mô hình.", parts: [{ id: "dao-roc", qty: 1 }, { id: "tam-lot", qty: 1 }, { id: "thuoc-thep", qty: 1 }], price: 25000, hidden: false },
-        { id: "c-dan", name: "Combo dán mô hình", img: "img/combo-dan.jpg", desc: "Dán chi tiết mà keo nóng không dính bàn.", parts: [{ id: "sung-keo", qty: 1 }, { id: "tam-lot", qty: 1 }, { id: "nhip", qty: 1 }], price: 25000, hidden: false },
-        { id: "c-tron", name: "Combo mô hình trọn bộ", img: "img/combo-tronbo.jpg", desc: "Cắt, dán và lắp xong một mô hình đồ án.", parts: [{ id: "dao-roc", qty: 1 }, { id: "tam-lot", qty: 1 }, { id: "thuoc-thep", qty: 1 }, { id: "sung-keo", qty: 1 }, { id: "nhip", qty: 1 }], price: 40000, hidden: false },
-        { id: "c-vekt", name: "Combo vẽ kỹ thuật", img: "img/combo-vekt.jpg", desc: "Cho bài vẽ chi tiết máy và bản vẽ lắp.", parts: [{ id: "thuoc-t", qty: 1 }, { id: "e-ke", qty: 1 }, { id: "compa", qty: 1 }, { id: "thuoc-ty-le", qty: 1 }], price: 25000, hidden: false },
-        { id: "c-banve", name: "Combo bản vẽ kiến trúc", img: "img/combo-banve.jpg", desc: "Mặt bằng, mặt đứng, mặt cắt bằng bút kim.", parts: [{ id: "thuoc-t", qty: 1 }, { id: "but-kim", qty: 1 }, { id: "thuoc-ty-le", qty: 1 }, { id: "thuoc-cong", qty: 1 }], price: 28000, hidden: false },
-        { id: "c-chup", name: "Combo chụp mô hình", img: "img/combo-chup.jpg", desc: "Chụp mô hình nộp bài, sáng đều và không bóng.", parts: [{ id: "tripod", qty: 1 }, { id: "den-led", qty: 1 }, { id: "nen-chup", qty: 1 }], price: 25000, hidden: false }
+        { id: "c-cat", name: "Combo cắt mô hình", img: "img/combo-cat.jpg", desc: "Cắt formex, bìa cứng cho mô hình.", parts: [{ id: "dao-roc", qty: 1 }, { id: "tam-lot", qty: 1 }, { id: "thuoc-thep", qty: 1 }], price: 39000, hidden: false },
+        { id: "c-dan", name: "Combo dán mô hình", img: "img/combo-dan.jpg", desc: "Dán chi tiết mà keo nóng không dính bàn.", parts: [{ id: "sung-keo", qty: 1 }, { id: "tam-lot", qty: 1 }, { id: "nhip", qty: 1 }], price: 35000, hidden: false },
+        { id: "c-tron", name: "Combo mô hình trọn bộ", img: "img/combo-tronbo.jpg", desc: "Cắt, dán và lắp xong một mô hình đồ án.", parts: [{ id: "dao-roc", qty: 1 }, { id: "tam-lot", qty: 1 }, { id: "thuoc-thep", qty: 1 }, { id: "sung-keo", qty: 1 }, { id: "nhip", qty: 1 }], price: 60000, hidden: false },
+        { id: "c-vekt", name: "Combo vẽ kỹ thuật", img: "img/combo-vekt.jpg", desc: "Cho bài vẽ chi tiết máy và bản vẽ lắp.", parts: [{ id: "thuoc-t", qty: 1 }, { id: "e-ke", qty: 1 }, { id: "compa", qty: 1 }, { id: "thuoc-ty-le", qty: 1 }], price: 20000, hidden: false },
+        { id: "c-banve", name: "Combo bản vẽ kiến trúc", img: "img/combo-banve.jpg", desc: "Mặt bằng, mặt đứng, mặt cắt bằng bút kim.", parts: [{ id: "thuoc-t", qty: 1 }, { id: "but-kim", qty: 1 }, { id: "thuoc-ty-le", qty: 1 }, { id: "thuoc-cong", qty: 1 }], price: 20000, hidden: false },
+        { id: "c-chup", name: "Combo chụp mô hình", img: "img/combo-chup.jpg", desc: "Chụp mô hình nộp bài, sáng đều và không bóng.", parts: [{ id: "tripod", qty: 1 }, { id: "den-led", qty: 1 }, { id: "nen-chup", qty: 1 }], price: 9000, hidden: false }
       ],
       orders: []
     };
@@ -86,7 +87,7 @@
     esc: s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
     date: s => s ? s.split("-").reverse().join("/") : "",
     uid: () => Math.random().toString(36).slice(2, 8),
-    perDay: p => Math.round(p / SITE.turnDays / 100) * 100,
+    perTurn: p => Math.round(p * SITE.turnDays),
     tool(id) { return this.db.tools.find(t => t.id === id); },
     combo(id) { return this.db.combos.find(c => c.id === id); },
     tools() { return this.db.tools.filter(t => !t.hidden); },
@@ -96,7 +97,7 @@
     comboBuy(c) { return c.parts.reduce((a, p) => a + (this.tool(p.id)?.buy || 0) * p.qty, 0); },
     comboDeposit(c) { return c.parts.reduce((a, p) => a + (this.tool(p.id)?.deposit || 0) * p.qty, 0); },
     line(l) {
-      if (l.type === "tool") { const t = this.tool(l.id); return t && { name: t.name, price: t.price, deposit: t.deposit }; }
+      if (l.type === "tool") { const t = this.tool(l.id); return t && { name: t.name, price: t.price, deposit: t.deposit, unit: t.unit }; }
       const c = this.combo(l.id); return c && { name: c.name, price: c.price, deposit: this.comboDeposit(c) };
     },
     need(lines) {

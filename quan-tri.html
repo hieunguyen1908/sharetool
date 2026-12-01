@@ -89,9 +89,9 @@ dialog h2 { font-size: var(--t-h3); margin-bottom: var(--s-5); }
         <button role="tab" data-t="orders" aria-selected="${tab === "orders"}">Đơn thuê (${O.length})</button>
       </div>
       <section class="panel-tab" ${tab === "tools" ? "" : "hidden"}>
-        <div class="tablewrap"><table><thead><tr><th>Dụng cụ</th><th>Giá một lượt</th><th>Cọc</th><th>Sẵn sàng / tổng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <div class="tablewrap"><table><thead><tr><th>Dụng cụ</th><th>Giá một ngày</th><th>Cọc</th><th>Sẵn sàng / tổng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
         ${T.map(t => `<tr class="${t.hidden ? "is-hidden" : ""}"><td><b>${esc(t.name)}</b><br><span class="muted">${esc(t.cat)}${t.hidden ? ", đang ẩn" : ""}</span></td>
-          <td>${vnd(t.price)}<br><span class="muted">khoảng ${vnd(S.perDay(t.price))} một ngày</span></td><td>${vnd(t.deposit)}</td>
+          <td>${t.unit === "turn" ? vnd(S.perTurn(t.price)) + " một lượt" : vnd(t.price) + " một ngày"}<br><span class="muted">${t.unit === "turn" ? "" : vnd(S.perTurn(t.price)) + " một lượt " + S.SITE.turnDays + " ngày"}</span></td><td>${vnd(t.deposit)}</td>
           <td><span class="step"><button class="mini" data-dec="${t.id}" aria-label="Bớt một ${esc(t.name)}">−</button><b>${t.available}/${t.total}</b><button class="mini" data-inc="${t.id}" aria-label="Thêm một ${esc(t.name)}">+</button></span></td>
           <td>${S.stock(t.available, t.restock).text}</td>
           <td><button class="mini" data-edit="${t.id}">Sửa</button><button class="mini" data-hide="${t.id}">${t.hidden ? "Hiện" : "Ẩn"}</button><button class="mini" data-del="${t.id}">Xóa</button></td></tr>`).join("")}
@@ -100,10 +100,10 @@ dialog h2 { font-size: var(--t-h3); margin-bottom: var(--s-5); }
         <div class="tools"><button class="btn btn--primary" id="addTool" type="button">Thêm dụng cụ</button><button class="mini" id="exp">Tải dữ liệu về</button><label class="mini" style="display:inline-flex;align-items:center">Nhập dữ liệu từ file<input type="file" id="imp" accept="application/json" hidden></label><button class="mini" id="reset">Khôi phục dữ liệu mẫu</button></div>
       </section>
       <section class="panel-tab" ${tab === "combos" ? "" : "hidden"}>
-        <div class="tablewrap"><table><thead><tr><th>Combo</th><th>Gồm</th><th>Giá một lượt</th><th>Ghép được</th><th></th></tr></thead><tbody>
+        <div class="tablewrap"><table><thead><tr><th>Combo</th><th>Gồm</th><th>Giá một ngày</th><th>Ghép được</th><th></th></tr></thead><tbody>
         ${C.map(c => `<tr class="${c.hidden ? "is-hidden" : ""}"><td><b>${esc(c.name)}</b>${c.soon ? "<br><span class='muted'>Sắp có</span>" : ""}</td>
           <td>${c.parts.map(p => `${p.qty} × ${esc(S.tool(p.id)?.name || "(đã xóa)")}`).join("<br>") || "–"}</td>
-          <td>${c.soon ? "–" : vnd(c.price)}${!c.soon && S.comboRetail(c) ? `<br><span class="muted">thuê lẻ ${vnd(S.comboRetail(c))}</span>` : ""}</td>
+          <td>${c.soon ? "–" : vnd(c.price)}${!c.soon && S.comboRetail(c) ? `<br><span class="muted">thuê lẻ ${vnd(S.comboRetail(c))} một ngày</span>` : ""}</td>
           <td>${c.soon ? "–" : S.comboAvail(c) + " combo"}</td>
           <td><button class="mini" data-cedit="${c.id}">Sửa</button><button class="mini" data-chide="${c.id}">${c.hidden ? "Hiện" : "Ẩn"}</button><button class="mini" data-cdel="${c.id}">Xóa</button></td></tr>`).join("")}
         </tbody></table></div>
@@ -138,7 +138,7 @@ dialog h2 { font-size: var(--t-h3); margin-bottom: var(--s-5); }
       <div class="field"><label for="tCat">Nhóm</label><select id="tCat">${S.CATS.map(c => `<option ${c === t.cat ? "selected" : ""}>${c}</option>`).join("")}</select></div>
       <div class="field"><label for="tImg">Ảnh chụp thật</label><input id="tImg" type="file" accept="image/*"></div>
       <div class="field field--full"><label for="tSpec">Thông số ngắn</label><input id="tSpec" value="${esc(t.spec)}"></div>
-      <div class="field"><label for="tPrice">Giá một lượt ${S.SITE.turnDays} ngày (đ)</label><input id="tPrice" type="number" min="0" step="1000" required value="${t.price}"></div>
+      <div class="field"><label for="tPrice">Giá một ngày (đ)</label><input id="tPrice" type="number" min="0" step="any" required value="${t.price}"></div>
       <div class="field"><label for="tDep">Tiền cọc (đ)</label><input id="tDep" type="number" min="0" step="1000" required value="${t.deposit}"></div>
       <div class="field"><label for="tBuy">Giá mua mới (đ)</label><input id="tBuy" type="number" min="0" step="1000" value="${t.buy}"></div>
       <div class="field"><label for="tRe">Ngày có lại khi hết</label><input id="tRe" type="date" value="${t.restock || ""}"></div>
@@ -152,7 +152,7 @@ dialog h2 { font-size: var(--t-h3); margin-bottom: var(--s-5); }
       e.preventDefault(); const tot = +$("#tTotal").value, av = +$("#tAvail").value;
       if (!$("#tf").checkValidity() || !$("#tName").value.trim()) { $("#tfs").textContent = "Điền tên, giá, cọc và số lượng."; return; }
       if (av > tot) { $("#tfs").textContent = "Số đang sẵn sàng không được lớn hơn tổng số."; return; }
-      Object.assign(t, { name: $("#tName").value.trim(), cat: $("#tCat").value, spec: $("#tSpec").value.trim(), price: +$("#tPrice").value, deposit: +$("#tDep").value, buy: +$("#tBuy").value || 0, restock: $("#tRe").value, total: tot, available: av, image });
+      Object.assign(t, { name: $("#tName").value.trim(), cat: $("#tCat").value, spec: $("#tSpec").value.trim(), price: +$("#tPrice").value, unit: "day", deposit: +$("#tDep").value, buy: +$("#tBuy").value || 0, restock: $("#tRe").value, total: tot, available: av, image });
       if (!edit) S.db.tools.push(t); save(); dlg.close(); render(); toast(edit ? "Đã lưu dụng cụ." : "Đã thêm dụng cụ.");
     };
   }
@@ -162,8 +162,8 @@ dialog h2 { font-size: var(--t-h3); margin-bottom: var(--s-5); }
       <div class="field field--full"><label for="cName">Tên combo</label><input id="cName" value="${esc(c.name)}"></div>
       <div class="field field--full"><label for="cDesc">Mô tả một câu</label><input id="cDesc" value="${esc(c.desc)}"></div>
       <fieldset class="field field--full picks" style="border:0;padding:0;margin:0"><legend>Dụng cụ trong combo</legend>
-        ${S.db.tools.map(t => { const p = c.parts.find(x => x.id === t.id); return `<label><input type="checkbox" data-pt="${t.id}" ${p ? "checked" : ""}><input type="number" min="1" value="${p ? p.qty : 1}" data-pq="${t.id}" aria-label="Số lượng ${esc(t.name)}">${esc(t.name)}, ${vnd(t.price)} một lượt</label>`; }).join("")}</fieldset>
-      <div class="field"><label for="cPrice">Giá combo một lượt (đ)</label><input id="cPrice" type="number" min="0" step="1000" value="${c.price}"></div>
+        ${S.db.tools.map(t => { const p = c.parts.find(x => x.id === t.id); return `<label><input type="checkbox" data-pt="${t.id}" ${p ? "checked" : ""}><input type="number" min="1" value="${p ? p.qty : 1}" data-pq="${t.id}" aria-label="Số lượng ${esc(t.name)}">${esc(t.name)}, ${t.unit === "turn" ? vnd(S.perTurn(t.price)) + " một lượt" : vnd(t.price) + " một ngày"}</label>`; }).join("")}</fieldset>
+      <div class="field"><label for="cPrice">Giá combo một ngày (đ)</label><input id="cPrice" type="number" min="0" step="1000" value="${c.price}"></div>
       <div class="field"><label><input type="checkbox" id="cSoon" ${c.soon ? "checked" : ""}> Sắp có, chưa cho đặt</label></div>
       <div class="btn-row"><button class="btn btn--primary" type="submit">${edit ? "Lưu combo" : "Thêm combo"}</button><button class="btn btn--secondary" type="button" id="cx">Hủy</button></div>
       <p class="form__status" id="cfs"></p></form>`;

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SHARETOOL: thuê dụng cụ làm mô hình cho sinh viên</title>
-<meta name="description" content="Thuê dao rọc, tấm lót cắt, thước, súng keo, bút kim theo lượt 3 ngày. Món lẻ từ 5.000đ, combo từ 25.000đ, nhận ở sảnh ký túc xá TP.HCM.">
+<meta name="description" content="Thuê dao rọc, tấm lót cắt, thước, súng keo, bút kim theo lượt 3 ngày. Món lẻ từ 10.000đ một lượt 3 ngày, combo từ 27.000đ một lượt, nhận ở sảnh ký túc xá TP.HCM.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SHARETOOL: thuê dụng cụ làm mô hình cho sinh viên">
-<meta property="og:description" content="Đồ án 3 ngày, không cần mua cả bộ. Món lẻ từ 5.000đ, combo từ 25.000đ.">
+<meta property="og:description" content="Không cần mua cả bộ. Món lẻ từ 10.000đ một lượt 3 ngày, combo từ 27.000đ một lượt.">
 <meta property="og:image" content="img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -46,6 +46,8 @@
   .footer__qr img { width: 120px; height: 120px; border-radius: 12px; background: #fff; padding: 10px; display: block; margin-bottom: 8px; transition: transform .25s ease; }
   .footer__qr a:hover img { transform: scale(1.05); }
   .footer__qr p { font-size: var(--t-small); opacity: .8; max-width: 16ch; }
+  .per { font-size: var(--t-small); opacity: .65; white-space: nowrap; }
+  .combo-card__price small { font-size: var(--t-small); opacity: .65; }
 </style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -126,7 +128,7 @@
   .stock::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--action); vertical-align: .08em; }
   .stock--low::before { background: #b47314; } .stock--out::before { background: #b3261e; }
   /* combo */
-  .combo-card { display: grid; gap: var(--s-3); align-content: start; }
+  .combo-card { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
   .combo-card__pic { aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; background: #fbfaf6; border: 1px solid var(--line); }
   .combo-card__pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   .combo-card:hover .combo-card__pic img { transform: scale(1.05); }
@@ -135,7 +137,8 @@
   .combo-card__price { font: var(--display-weight) 26px/1 var(--font-display); white-space: nowrap; }
   .combo-card__price small { font: 400 13px var(--font-text); color: var(--muted); }
   .combo-card p { font-size: var(--t-small); }
-  .combo-card__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+  .combo-card__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; }
+  .combo-card__foot .stock { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
   .combo-card .save { background: var(--action); color: #fff; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px; margin-left: 6px; }
   #combo .grid { row-gap: var(--s-7); }
   /* câu so sánh giá */
@@ -331,6 +334,7 @@
           <ul class="order__lines" id="orderLines"></ul>
           <dl class="order__sum" id="orderSum"></dl>
           <ul class="rows rows--spec">
+            <li><span class="rows__name">Giá thuê</span><span class="rows__value" data-assumed>Từ 10.000đ một lượt 3 ngày, món chính 12.000đ đến 20.000đ một ngày</span></li>
             <li><span class="rows__name">Tiền cọc</span><span class="rows__value" data-assumed>50.000đ đến 150.000đ một món</span></li>
             <li><span class="rows__name">Trả trễ</span><span class="rows__value" data-assumed>thêm giá 1 ngày cho mỗi ngày trễ</span></li>
             <li><span class="rows__name">Đồ dính keo, bẩn nhiều</span><span class="rows__value" data-assumed>phí vệ sinh 5.000đ một món</span></li>
@@ -366,7 +370,7 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Đặt thuê dụng cụ</h2>
-        <p>Món lẻ từ 5.000đ, combo từ 25.000đ cho 3 ngày. SHARETOOL nhắn Zalo xác nhận trong vòng 2 giờ.</p>
+        <p>Món lẻ từ 10.000đ một lượt 3 ngày, combo từ 27.000đ một lượt, mỗi lượt thuê 3 ngày. SHARETOOL nhắn Zalo xác nhận trong vòng 2 giờ.</p>
       </div>
       <a class="btn btn--primary btn--xl" href="#dat-thue">Đặt thuê dụng cụ</a>
     </div>
